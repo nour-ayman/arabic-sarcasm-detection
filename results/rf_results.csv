@@ -1,0 +1,5 @@
+model,features,split,F1_sarc,P_sarc,R_sarc,F1_macro,Acc
+RandomForest,tfidf_5k+stylistic,val,0.4739,0.3507,0.7307,0.6416,0.7201
+RandomForest,tfidf_5k+stylistic,test,0.5581,0.4208,0.8283,0.6279,0.641
+RandomForest,svd_200+stylistic,val,0.4241,0.5179,0.3591,0.6628,0.8317
+RandomForest,svd_200+stylistic,test,0.4497,0.5431,0.3837,0.641,0.743
