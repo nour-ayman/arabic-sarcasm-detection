@@ -1,17 +1,17 @@
 # Arabic Sarcasm Detection (ArSarcasm-v2)
 
-An end-to-end Arabic NLP project for detecting sarcasm in Arabic tweets using the **ArSarcasm-v2** benchmark (WANLP 2021). This repository covers Phase 1: Comparative Study, Exploratory Data Analysis (EDA), Arabic Text Preprocessing, and Progressive Benchmarking across 5 modeling approaches, from Classical ML to Deep Learning and Arabic Transformers.
+An end-to-end, modular Arabic NLP pipeline for detecting sarcasm in Arabic tweets using the **ArSarcasm-v2** benchmark (WANLP 2021). This repository covers Exploratory Data Analysis (EDA), Arabic text preprocessing, stylistic feature engineering, literature benchmarking, and progressive modeling across **5 tracks**, from Classical Machine Learning to Deep Learning and Pre-trained Arabic Transformers.
 
 ---
 
 ## 1. Problem Statement & Dataset
 
-Sarcasm detection in Arabic social media is challenging due to figurative language (positive words expressing negative intent), dialectal diversity (MSA, Egyptian, Gulf, Levantine), noisy text, and severe class imbalance.
+Sarcasm detection in Arabic social media is challenging due to figurative language (positive surface words expressing negative intent), dialectal diversity (MSA, Egyptian, Gulf, Levantine), noisy orthography, and class imbalance.
 
-* **Dataset:** [ArSarcasm-v2](https://github.com/iabufarha/ArSarcasm-v2) (WANLP 2021)
-* **Splits:** 12,548 training tweets (split 85% Train / 15% Stratified Validation, `seed=42`) and 3,000 official test tweets (held out strictly for final evaluation).
-* **Columns:** `tweet` (input), `sarcasm` (`TRUE`/`FALSE` binary target), `sentiment`, `dialect`.
-* **Primary Evaluation Metric:** **$F1_{\text{sarcastic}}$** (F1-score for the positive/sarcastic class), alongside Precision, Recall, Macro-F1, and Accuracy.
+- **Dataset:** [ArSarcasm-v2](https://github.com/iabufarha/ArSarcasm-v2) (WANLP 2021)
+- **Splits:** 12,548 training tweets split into **85% Train / 15% Stratified Validation** (`seed=42`), plus **3,000 official test tweets** held out strictly for final evaluation.
+- **Distribution Shift:** A notable class shift exists between splits: **17.3%** sarcastic in Train/Validation vs. **27.4%** sarcastic in Test.
+- **Primary Evaluation Metric:** **$F1_{\text{sarcastic}}$** (F1-score for the positive/sarcastic class), reported alongside Precision, Recall, Macro-F1, and Accuracy.
 
 ---
 
@@ -20,61 +20,82 @@ Sarcasm detection in Arabic social media is challenging due to figurative langua
 ```text
 arabic-sarcasm-detection/
 ├── data/
-│   ├── raw/                  # Original training_data.csv & testing_data.csv
-│   └── processed/            # Unified cleaned splits (train_split, val_split, test_clean)
+│   ├── raw/                             # Original training_data.csv & testing_data.csv
+│   └── processed/                       # Unified cleaned splits (train_split, val_split, test_clean)
 ├── docs/
-│   └── comparative_study.md  # Literature review & benchmark comparison table
+│   └── comparative_study.md             # Literature review & WANLP 2021 benchmark comparison
 ├── notebooks/
-│   ├── 01_eda_visuals.ipynb  # Data analysis & visualizations
-│   ├── 02_logreg.ipynb       # Member 1: Logistic Regression
-│   ├── 03_svm.ipynb          # Member 2: Linear SVM + Stylistic Features
-│   ├── 04_rf_xgb.ipynb       # Member 3: Random Forest / XGBoost + Feature Importance
-│   ├── 05_bilstm.ipynb       # Member 4: BiLSTM / BiGRU
-│   └── 06_marbert.ipynb      # Member 5: MARBERTv2 Fine-tuning
+│   ├── 01_eda.ipynb                     # Track 2: Class shift, dialect, sentiment & stylistic EDA
+│   ├── 02_logreg.ipynb                  # Track 1: Logistic Regression (Word / Char TF-IDF)
+│   ├── 03_svm.ipynb                     # Track 2: Linear SVM + Stylistic Features
+│   ├── 04_rf.ipynb                      # Track 3: Random Forest (TF-IDF & TruncatedSVD)
+│   ├── 05_bilstm.ipynb                  # Track 4: Bidirectional LSTM (PyTorch)
+│   ├── 06_marbert.ipynb                 # Track 5: MARBERTv2 Fine-Tuning (GPU / Colab)
+│   └── 07_final_comparison.ipynb        # Track 5: Cross-track leaderboard & comparison charts
 ├── results/
-│   ├── figures/              # Saved EDA plots, confusion matrices, comparison charts
-│   └── *.csv                 # Standardized per-model evaluation outputs
+│   ├── figures/                         # Saved EDA plots, confusion matrices & comparison chart
+│   ├── all_models_comparison.csv        # Aggregated results across all 5 tracks
+│   └── *_results.csv                    # Standardized per-model evaluation outputs
 ├── src/
-│   ├── preprocessing.py      # Shared Arabic cleaning, normalization & stylistic features
-│   └── evaluation.py         # Unified metrics calculation & confusion matrix plotting
-├── requirements.txt
+│   ├── __init__.py
+│   ├── preprocessing.py                 # Arabic cleaning, normalization & stylistic feature extraction
+│   └── evaluation.py                    # Unified metrics, CSV export & confusion matrix plotting
+├── pyproject.toml                       # Project configuration & dependencies (uv)
+├── uv.lock                              # Locked reproducible environment
 └── README.md
 ```
 
 ---
 
-## 3. Work Breakdown & Pipeline Roles (5-Track Architecture)
+## 3. 5-Track Modular Architecture
 
-Every track pairs a core pipeline responsibility with an independent modeling approach evaluated on the exact same splits:
+Each track pairs a core pipeline component with an independent modeling family evaluated on the exact same unified splits:
 
-| Track / Role | Pipeline Responsibility | Modeling Approach | Key Deliverables |
+| Track | Core Pipeline Focus | Model Family | Notebook |
 |---|---|---|---|
-| **Track 1: Data & Repo Lead** | Repo setup, Arabic preprocessing pipeline, unified train/val/test splits | Logistic Regression (Word + Char TF-IDF) | `src/preprocessing.py`, `data/processed/`, `02_logreg.ipynb` |
-| **Track 2: EDA & Visuals Lead** | Class imbalance, dialect, sentiment, length & emoji visualizations | Linear SVM (Word + Char TF-IDF + Extra Features) | `01_eda_visuals.ipynb`, `03_svm.ipynb` |
-| **Track 3: Evaluation & Error Analysis** | Unified evaluation module & qualitative error analysis (FP/FN) | Random Forest / XGBoost (Word TF-IDF + Stylistic Features) | `src/evaluation.py`, `04_rf_xgb.ipynb` |
-| **Track 4: Comparative Study Lead** | Literature review of published ArSarcasm-v2 approaches | Deep Learning (BiLSTM / BiGRU) | `docs/comparative_study.md`, `05_bilstm.ipynb` |
-| **Track 5: Integration & Transformer Lead** | Final benchmark aggregation, comparison charts & report | Transformer (MARBERTv2) | `06_marbert.ipynb`, `results/final_comparison.csv` |
+| **Track 1** | Arabic preprocessing, unified splits & evaluation utilities | Logistic Regression (`tfidf_char`) | `02_logreg.ipynb` |
+| **Track 2** | EDA (distribution shift, dialects, stylistic cues) | Linear SVM (`tfidf_word+char+stylistic`) | `01_eda.ipynb`, `03_svm.ipynb` |
+| **Track 3** | Non-linear tree ensembles & dimensionality reduction (LSA) | Random Forest (`tfidf_5k+stylistic`) | `04_rf.ipynb` |
+| **Track 4** | Sequence modeling with class-weighted BCE loss | Bidirectional LSTM (`learned_emb`) | `05_bilstm.ipynb` |
+| **Track 5** | Arabic Transformer fine-tuning & final benchmarking | MARBERTv2 (`fine_tuned`) | `06_marbert.ipynb`, `07_final_comparison.ipynb` |
 
 ---
 
-## 4. Integration Contract
+## 4. Final Results & Benchmark Leaderboard
 
-To ensure fair benchmarking and zero merge conflicts:
+All models were trained on `train_split.csv` with class-imbalance handling (`class_weight="balanced"` / weighted loss), selected on `val_split.csv`, and evaluated once on `test_clean.csv`.
 
-* **Unified Data:** All models train on `data/processed/train_split.csv`, tune on `val_split.csv`, and report final scores on `test_clean.csv`.
-* **Unified Evaluation:** All models use `src/evaluation.py` and export results to `results/<model>_results.csv` with the schema:
-  `model, features, split, F1_sarc, P_sarc, R_sarc, F1_macro, Acc`
+| Model | Best Feature Setup | Val F1<sub>sarc</sub> | Test F1<sub>sarc</sub> | Test P<sub>sarc</sub> | Test R<sub>sarc</sub> | Test Macro-F1 | Test Acc |
+|---|---|---|---|---|---|---|---|
+| **MARBERTv2** | `fine_tuned` | 0.6380 | **0.6286** | 0.5969 | 0.6638 | 0.7388 | 0.7853 |
+| Random Forest | `tfidf_5k+stylistic` | 0.4739 | 0.5581 | 0.4208 | 0.8283 | 0.6279 | 0.6410 |
+| Linear SVM | `tfidf_word+char+stylistic` | 0.5278 | 0.5147 | 0.5296 | 0.5006 | 0.6693 | 0.7417 |
+| Logistic Regression | `tfidf_char` | 0.5217 | 0.5067 | 0.4703 | 0.5493 | 0.6493 | 0.7073 |
+| BiLSTM | `learned_emb` | 0.5045 | 0.4403 | 0.4524 | 0.4287 | 0.6185 | 0.7017 |
 
 ---
 
-## 5. Results Summary (Phase 1)
+## 5. Key Takeaways
 
-*(To be populated as each track completes)*
+1. **Pre-trained Arabic Transformers Dominate:** Fine-tuned MARBERTv2 outperformed the best classical model by **+11.4%** in Test $F1_{\text{sarc}}$ (0.6286 vs. 0.5147) and remained highly stable under the Train-to-Test distribution shift (0.6380 Val $\rightarrow$ 0.6286 Test).
+2. **EDA-Driven Feature Engineering Works:** EDA revealed that sarcastic tweets contain nearly 2x more exclamation/question marks (20.2% vs. 11.4%) and average ~3 words longer (17.5 vs. 14.5). Adding these stylistic cues to Linear SVM boosted Test $F1_{\text{sarc}}$ by **+4.35%** (0.4712 $\rightarrow$ 0.5147).
+3. **Distribution Shift Artifact in Random Forest:** Although Random Forest ranked 2nd on Test $F1_{\text{sarc}}$ (0.5581), this was driven by aggressive over-prediction of the sarcastic class (Recall 0.8283, Precision 0.4208), benefiting from the higher sarcasm ratio in Test. This is reflected in its lower Macro-F1 (0.6279) and Accuracy (64.1%). Linear SVM remains the strongest balanced classical model (Test Macro-F1 0.6693, Accuracy 74.17%).
+4. **Why Scratch BiLSTM Lagged:** Training word embeddings from scratch on dialectal Arabic tweets suffers from out-of-vocabulary (OOV) sparsity, causing overfitting compared to character n-grams (`char_wb`) and pre-trained subword Transformers.
 
-| Model | Features | Val F1<sub>sarc</sub> | Test F1<sub>sarc</sub> | Test Macro-F1 |
-|---|---|---|---|---|
-| Logistic Regression | Word + Char TF-IDF | — | — | — |
-| Linear SVM | Word + Char TF-IDF + Stylistic | — | — | — |
-| Random Forest | Word TF-IDF + Stylistic | — | — | — |
-| BiLSTM | Embeddings | — | — | — |
-| MARBERTv2 | Contextual (Fine-tuned) | — | — | — |
+---
+
+## 6. Reproducibility & Quickstart
+
+This project uses [`uv`](https://github.com/astral-sh/uv) for fast, reproducible environment management:
+
+```bash
+# 1. Clone the repository
+git clone https://github.com/nour-ayman/arabic-sarcasm-detection.git
+cd arabic-sarcasm-detection
+
+# 2. Create virtual environment & sync exact dependencies
+uv sync
+
+# 3. Run notebooks in order (01_eda.ipynb -> 07_final_comparison.ipynb)
+# Note: 06_marbert.ipynb is designed to run on a T4 GPU (e.g., Google Colab).
+```
