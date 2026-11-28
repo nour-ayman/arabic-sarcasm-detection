@@ -1,0 +1,7 @@
+model,features,split,F1_sarc,P_sarc,R_sarc,F1_macro,Acc
+LinearSVM,tfidf_char,val,0.5187,0.4698,0.5789,0.702,0.8146
+LinearSVM,tfidf_char,test,0.4841,0.4764,0.4921,0.6427,0.713
+LinearSVM,tfidf_word+char,val,0.5038,0.5,0.5077,0.6997,0.8275
+LinearSVM,tfidf_word+char,test,0.4712,0.5092,0.4385,0.6453,0.7307
+LinearSVM,tfidf_word+char+stylistic,val,0.5278,0.5262,0.5294,0.7145,0.8365
+LinearSVM,tfidf_word+char+stylistic,test,0.5147,0.5296,0.5006,0.6693,0.7417
