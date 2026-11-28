@@ -53,10 +53,10 @@ The project is organized into 4 balanced tracks across the team, ensuring every 
 
 | Member / Track | Role & Core Pipeline Focus | Model Family | Key Deliverables |
 |---|---|---|---|
-| **Member 1 (Track 1)** | **Data, Baseline & Literature:** Arabic preprocessing, unified splits, evaluation utilities & WANLP 2021 comparative study | Logistic Regression (`tfidf_char`) | `src/preprocessing.py`, `src/evaluation.py`, `02_logreg.ipynb`, `docs/comparative_study.md` |
-| **Member 2 (Track 2)** | **EDA & Feature Engineering:** Distribution shift analysis, dialect/sentiment EDA & stylistic feature extraction | Linear SVM (`tfidf_word+char+stylistic`) | `01_eda.ipynb`, `03_svm.ipynb` |
-| **Member 3 (Track 3)** | **Tree Ensembles & Final Benchmarking:** Non-linear ensembles, dimensionality reduction (LSA), shift analysis & cross-track leaderboard | Random Forest (`tfidf_5k+stylistic`) | `04_rf.ipynb`, `07_final_comparison.ipynb` |
-| **Member 4 (Track 4)** | **Deep Learning & Transformers:** Sequence modeling (scratch embeddings) vs. pre-trained Arabic Transformer fine-tuning | BiLSTM (`learned_emb`) & MARBERTv2 (`fine_tuned`) | `05_bilstm.ipynb`, `06_marbert.ipynb` |
+| **Mohamed Atef** | **Data, Baseline & Literature:** Arabic preprocessing, unified splits, evaluation utilities & WANLP 2021 comparative study | Logistic Regression (`tfidf_char`) | `src/preprocessing.py`, `src/evaluation.py`, `02_logreg.ipynb`, `docs/comparative_study.md` |
+| **Noureen Zafan** | **EDA & Feature Engineering:** Distribution shift analysis, dialect/sentiment EDA & stylistic feature extraction | Linear SVM (`tfidf_word+char+stylistic`) | `01_eda.ipynb`, `03_svm.ipynb` |
+| **Nour El-Dine Ayman** | **Tree Ensembles & Final Benchmarking:** Non-linear ensembles, dimensionality reduction (LSA), shift analysis & cross-track leaderboard | Random Forest (`tfidf_5k+stylistic`) | `04_rf.ipynb`, `07_final_comparison.ipynb` |
+| **Mohamed Samir** | **Deep Learning & Transformers:** Sequence modeling (scratch embeddings) vs. pre-trained Arabic Transformer fine-tuning | BiLSTM (`learned_emb`) & MARBERTv2 (`fine_tuned`) | `05_bilstm.ipynb`, `06_marbert.ipynb` |
 
 > **Note on Branching (`feat/track5-marbert`):** While the project is divided into 4 primary team tracks, the MARBERTv2 fine-tuning and final cross-model benchmarking were developed on a dedicated shared branch (`feat/track5-marbert`) as a collaborative integration effort across all team members before merging into `main`.
 
