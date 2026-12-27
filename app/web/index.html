@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Asdak Eh?</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@font-face{font-family:Jersey;font-weight:400 700;src:url(fonts/jersey-10-latin-400-normal.woff2);size-adjust:122%}
+@font-face{font-family:Rubik;font-weight:300 900;src:url(fonts/rubik-latin-wght-normal.woff2)}
+@font-face{font-family:Rubik;font-weight:300 900;src:url(fonts/rubik-arabic-wght-normal.woff2);unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFC}
+:root{color-scheme:light;--sky:#3fa0d0;--deep:#0c4f7a;--ink:#14112b;--paper:#ffffff;--coral:#c93f2b;--gold:#ffb21f;--soft:#dcedf7}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--deep);color:var(--ink);font:500 16px/1.55 Rubik,"Segoe UI",Tahoma,sans-serif;overflow-x:clip}
+h1,h2,h3,button,.px{font-family:Jersey,Rubik,"Courier New",monospace;font-weight:700}
+h1,h2,h3,p{margin:0}
+button{font-size:18px;min-height:46px;padding:6px 16px;border:3px solid var(--ink);background:var(--paper);color:var(--ink);cursor:pointer;box-shadow:inset -3px -3px 0 #0002,0 4px 0 var(--ink)}
+button:active{transform:translateY(4px);box-shadow:inset 3px 3px 0 #0002}
+button:focus-visible{outline:4px solid var(--gold);outline-offset:2px}
+button:disabled{opacity:.55;cursor:default}
+.wrap{max-width:1180px;margin:auto;padding-inline:16px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--ink);color:var(--paper)}
+header{border-bottom:6px solid #ff5a1f;box-shadow:0 6px 0 #3fa0d0;position:relative}#logo{width:54px;height:48px;image-rendering:pixelated}
+header .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;padding-block:10px}
+header h1{font-size:32px;line-height:1.15}header h1 span{font:700 23px Rubik,sans-serif;color:var(--gold);margin-inline-start:6px;white-space:nowrap}
+header p{flex:1 1 220px;font-size:15px;color:#cfe0ee}
+#score{display:flex;gap:8px;font-size:18px}
+#score span{padding:2px 12px;border:3px solid var(--paper)}
+#score .g{background:var(--gold);color:var(--ink);border-color:var(--gold)}
+#game{display:grid;grid-template-columns:290px minmax(0,1fr);gap:16px;padding-block:26px 30px;align-items:start}
+.box{background:var(--paper);border:4px solid var(--ink);box-shadow:0 6px 0 #062f4b}
+#scene{position:relative;border-bottom:4px solid var(--ink);background:var(--sky);line-height:0}
+#scene canvas{width:100%;display:block;image-rendering:pixelated}
+#say{position:absolute;top:10%;left:4%;right:49%;line-height:1.3;background:var(--paper);border:4px solid var(--ink);padding:8px 12px;font-size:clamp(15px,2.4vw,23px)}
+#say::after{content:"";position:absolute;right:-14px;bottom:12px;width:14px;height:14px;background:var(--paper);border:4px solid var(--ink);border-width:4px 4px 4px 0}
+#post{padding:14px 18px 6px}
+#who{display:flex;align-items:center;gap:10px;font-size:15px}
+#who canvas{width:40px;height:40px;image-rendering:pixelated;border:3px solid var(--ink)}
+#text{direction:rtl;text-align:right;font-size:clamp(20px,2.5vw,26px);font-weight:600;line-height:1.7;min-height:3.4em;padding-block:6px;overflow-wrap:anywhere}
+#act{display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:10px 18px 20px}
+#act .ask{flex:1 1 100%;font-size:19px}
+#act button{flex:1 1 150px}
+.s{background:var(--coral);color:#fff}.n{background:var(--deep);color:#fff}.go{background:var(--gold)}
+#out{padding:6px 18px 4px;display:grid;gap:10px}
+.row{display:grid;grid-template-columns:92px minmax(0,1fr) auto;gap:10px;align-items:center;font-size:18px}
+.meter{display:grid;grid-template-columns:repeat(20,1fr);gap:2px;height:22px}
+.meter i{background:#d8dce6}.meter i.on{background:var(--c)}
+.tag{display:inline-block;padding:1px 10px;color:#fff;border:3px solid var(--ink)}
+#verdict{font-size:20px;padding:6px 12px;border:3px solid var(--ink)}
+aside{display:flex;flex-direction:column}
+aside h2{font-size:22px;padding:10px 12px 4px}
+#filter{display:flex;flex-wrap:wrap;gap:6px;padding:4px 12px 12px}
+#filter button{font-size:15px;min-height:44px;padding:2px 10px;box-shadow:none;border-width:3px}
+#filter [aria-pressed=true]{background:var(--ink);color:var(--paper)}
+#feed{list-style:none;margin:0;padding:0;overflow-y:auto;height:560px;border-top:4px solid var(--ink)}
+#feed button{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) 22px;gap:8px;align-items:center;width:100%;min-height:58px;padding:8px 12px;border-bottom:3px solid #dde3ea}
+#feed button:focus-visible{outline:4px solid var(--gold);outline-offset:-4px}
+#feed [aria-current=true]{background:var(--soft)}
+#feed bdi{direction:rtl;text-align:right;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:15px;line-height:1.55}
+#feed b{width:22px;height:22px;border:3px solid #aab2c0}
+#feed b.y{background:#2f8f6b;border-color:var(--ink)}#feed b.x{background:var(--coral);border-color:var(--ink)}
+.hint{font-size:14px;padding:8px 12px}
+@media(max-width:820px){#game{grid-template-columns:minmax(0,1fr)}#play{order:-1}#feed{height:300px}}
+@media(max-width:480px){.row{grid-template-columns:72px minmax(0,1fr)}.row>:last-child{grid-column:2}#say{right:46%;padding:4px 8px}}
+</style>
+<header><div class="wrap">
+<canvas id="logo" width="18" height="16" aria-hidden="true"></canvas><h1>Asdak Eh? <span lang="ar">قصدك إيه؟</span></h1><p>Wezza the goose can tell if you mean it. Can you?</p>
+<div id="score" class="px" aria-live="polite"><span>You <b id="me">0</b></span><span class="g">Wezza <b id="bot">0</b></span><span><b id="cnt">0</b>/48</span></div>
+</div></header>
+<style>
+.mini #tabs,.mini header p,.mini aside,.mini #res,.mini .held,.mini .hint{display:none}
+.mini header .wrap{justify-content:space-between;padding-block:4px}
+.mini #game{display:block;padding-block:20px 14px}
+.mini #play{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-content:start}
+.mini #scene{border-right:4px solid var(--ink)}
+.mini #post,.mini #act{grid-column:2}.mini #post{grid-row:1}.mini #act{grid-row:2;align-self:start}
+.mini #out{grid-column:1;grid-row:2;padding-block:12px}
+.mini #verdict{font-size:18px;padding:3px 10px}
+</style>
+<script>if(location.hash==='#deck')document.documentElement.classList.add('mini')</script>
+<style>
+#tabs{display:flex;gap:10px;padding-top:22px}#tabs button{flex:0 1 240px}#tabs [aria-pressed=true]{background:var(--gold)}
+#tabs+main{padding-top:14px}
+#live{padding:16px 18px 20px;display:grid;gap:12px}
+#live label{font-size:20px}
+#mine{direction:rtl;width:100%;font:600 23px/1.6 Rubik,sans-serif;padding:10px 14px;border:4px solid var(--ink);border-radius:0;resize:vertical;min-height:118px;background:#fff;color:var(--ink)}
+#mine:focus{outline:4px solid var(--gold)}
+#lout{display:grid;gap:10px}#read{font-size:15px;color:#454a61;display:grid;gap:2px}#read bdi{direction:rtl;font-size:18px;color:var(--ink);background:var(--soft);padding:6px 12px;overflow-wrap:anywhere}
+#lmsg{font-size:16px}
+#feed.ex button{grid-template-columns:minmax(0,1fr)}
+</style>
+<div class="wrap" id="tabs"><button id="t1" aria-pressed="true">Beat Wezza</button><button id="t2" aria-pressed="false">Write your own</button></div>
+<main class="wrap" id="game">
+<aside class="box"><h2 id="side">Timeline</h2><div id="filter"></div><ul id="feed"></ul><p class="hint" id="hint">Green square: Wezza was right. Red: Wezza was wrong.</p></aside>
+<section class="box" id="play">
+<div id="scene"><canvas id="cv" width="150" height="66" role="img" aria-label="Wezza the pixel goose on a Rubik rooftop at sunset"></canvas><div id="say" class="px" aria-live="polite"></div></div>
+<div id="post"><div id="who"><canvas id="av" width="8" height="8" aria-hidden="true"></canvas><span id="meta"></span></div><p id="text"></p></div>
+<div id="out" hidden>
+<div class="row px"><span>Wezza</span><div class="meter" id="meter"></div><span id="conf"></span></div>
+<div class="row px"><span>True label</span><span><span class="tag" id="gt"></span></span><span></span></div>
+<p id="verdict" class="px"></p></div>
+<div id="act"><p class="ask px" id="ask">Your guess first. Is this tweet sarcastic?</p>
+<button class="s" id="bs">Sarcastic</button><button class="n" id="bn">Not sarcastic</button><button class="go" id="next" hidden>Next tweet</button><button id="reset">Start over</button></div>
+<form id="live" hidden><label class="px" for="mine">Write a tweet in Arabic. Serious or sarcastic?</label>
+<textarea id="mine" maxlength="400" rows="3" placeholder="اكتب هنا..."></textarea>
+<button class="go" id="send" type="submit">Asdak eh, Wezza?</button>
+<div id="lout" hidden><div class="row px"><span>Wezza</span><div class="meter" id="lmeter"></div><span id="lconf"></span></div><p id="read">What the model read after cleaning<bdi id="clean"></bdi></p></div>
+<p id="lmsg" role="status"></p></form>
+</section>
+</main>
+<style>
+#res{background:var(--gold);border-top:6px solid var(--ink);padding-block:34px 44px}
+#res h2{font-size:clamp(30px,4.6vw,44px);line-height:1.08;max-width:22ch}
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;border-bottom:6px solid var(--ink);margin-bottom:26px}#hero{flex:none;width:clamp(104px,17vw,182px);image-rendering:pixelated;display:block}
+#res .lead{max-width:66ch;margin-block:10px 24px;font-size:17px}
+.two{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:34px}
+.two h3,.held h3{font-size:23px;margin-bottom:10px}
+.bar{display:grid;grid-template-columns:138px minmax(0,1fr) 62px;gap:10px;align-items:center;margin-bottom:9px;font-size:16px}
+.bar div{height:26px;background:repeating-linear-gradient(90deg,#0000 0 9px,#ffb21f 9px 11px),var(--c,var(--deep));width:var(--w)}
+.bar span:last-child{font-size:19px}
+.note{font-size:14px;max-width:62ch}
+.held{background:var(--ink);color:var(--paper);padding-block:32px 40px}
+.held ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:22px}
+.held strong{display:block;font:700 34px/1.1 Jersey,Rubik,monospace;color:var(--gold)}
+.held .note{margin-top:22px;color:#cfd6d8}
+@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}.bar{grid-template-columns:112px minmax(0,1fr) 56px;font-size:15px}}
+</style>
+<section id="res"><div class="wrap">
+<div class="top"><div><h2>Wezza catches Egyptian sarcasm best</h2>
+<p class="lead">Wezza is three MARBERTv2 models voting together. All bars show F1 on sarcastic tweets, measured on the same 3,000 test tweets.</p></div><canvas id="hero" width="26" height="33" aria-hidden="true"></canvas></div>
+<div class="two"><div><h3>From phase 1 to phase 2</h3><div id="c1"></div><p class="note">The phase 2 gain over phase 1 is small (0.4 points) and within normal variation. Shared task winner: best submission at WANLP 2021 on this dataset.</p></div>
+<div><h3>By dialect, phase 2</h3><div id="c2"></div><p class="note">Test tweets: Egyptian 306, MSA 2,323, Gulf 322, Levantine 47.</p></div></div>
+</div></section>
+<section class="held"><div class="wrap"><h3>What held up when we checked it with three seeds</h3>
+<ul><li><strong>+1.2 points</strong>Gentler cleaning. Keeping "!", digits and original letters won with every seed.</li>
+<li><strong>+0.1 points</strong>Sentiment as a second task. It looked like +1.3 with one seed, then faded.</li>
+<li><strong>-0.1 points</strong>Focal loss on top of the sentiment task. No gain.</li>
+<li><strong>126 tweets</strong>Removed from training because they also appeared in validation or test.</li></ul>
+<p class="note">Point gains are validation F1. The 48 tweets in the game were hand-picked to suit a classroom, with more sarcastic ones than usual. Wezza is right on 38 of them (79%), the same accuracy as on the full test set. User names are hidden. "Write your own" uses one of the three models (seed 42), which scores 0.633 on the test set by itself.</p>
+</div></section>
+<script>
+{
+const D=[[2411, "عناوين عجبتني من معرض الكتاب: عالج نفسك بالعسل، كيف تتعامل مع الناس، مكياج السينما و المسرح", "Egyptian", 0, 0.02],
+[207, "يصورون عارضات ويجعلونهم يقفون وقفات غريبه .. ثم يطلقون على أنفسهم مصورين محترفين .", "MSA", 1, 0.85],
+[336, "بالمناسبة اذا انت شب واسمك ببلش بحرف الميم لا تختصر ايميلك باول حرف من اسمك بعدين العيلة لانك راح تقلب مسخرة #افهموها", "MSA", 1, 0.85],
+[1022, "نفسي أنشئ جريدة مفيش , مفيش فلوس , مفيش كهرباء ,مفيش غاز , مفيش أمن , مفيش ثورة , جريدة مفيش ترحب بكم في مفيش عددها الاول.", "Egyptian", 1, 0.71],
+[1917, "تكفه وقفوا الويكند بأي طريقه لا يخلص", "Gulf", 0, 0.08],
+[1989, "الجو ناقصه تكرمنا بسكوتك ..", "MSA", 0, 0.08],
+[454, "عام 2008 ضرب إعصار ولاية كانساس الأمريكية وفي جامعة الولاية تدمر مبنى وحيد . هذا المبنى كان مبنى بحوث الأعاصير\" ", "MSA", 1, 0.05],
+[1749, "ينرفزني اللي يقفل حسابه في تويتر! على أي أساس حاسويلك فولو يعني ؟ وينرفزني أكتر الفاضي اللي يسويله فولو وهو مقفل حسابه !!!!", "MSA", 0, 0.76],
+[2148, "شو ماكو واحد بالتايم فارغ شنو هل دب الخوف في قلوبكم ؟!", "Gulf", 1, 0.56],
+[2543, "تخيل كده لما مشكلة الصرف في إسكندريه تتحل،ويبقى الشارع مبلول كده عادي و مفيش برك مياه ولا طينه و لا أي حاجه خالص !!! إيه الملل ده", "Egyptian", 1, 0.4],
+[417, "اعلام غريب وغير منصف بمعنى الكلمه ... مركزين ان لاعب واحد اخذ ٣ كروت صفراء وكرت احمر...وتناسو شلون حصل هزازي على الكرت الاحمر #مهزله", "Gulf", 1, 0.82],
+[1137, "مو قادرة انام من كتر التفكير", "Gulf", 0, 0.08],
+[898, "#النصر من يوم تعاقد مع مرسول وهو يوصل نقاط للأندية ههههههههههههههههههههههه😂💔", "Gulf", 1, 0.77],
+[1955, "اول مرة يطلع ابو التكسي انسان محترم ومارفض يوصلني ...بالعاده التكاسي لازم تاخذ اذنهم وتسالهم وين تحبون تروحون ؟؟ #ازمة_تكاسي", "Gulf", 1, 0.06],
+[1181, "يقول: هل عندك فكرة قد إيش بتوفر لو بطلت تدخين!! قلت: هل عندك فكرة كم واحد بينجلد وقتها لو بطلت تدخين ؟؟ #ساخر #واقع", "MSA", 1, 0.78],
+[921, "الدكتورة سامحلنا ندخل الامتحان ببرشام, عارفين دة معني اية ؟! هاع هاغ هاع هههههههه", "Egyptian", 1, 0.94],
+[266, "هذا ديسمبر ولا اغسطس؟!", "MSA", 0, 0.04],
+[1871, "انخفاض ملحوظ في درجات الحرارة لتصل الصغير ل ١٥ في #القاهرة ........... والعظمي ٣١ خلاص نمشيها صيفي نهارا شتوي ليلا #طقس", "Egyptian", 0, 0.48],
+[2604, "ياجماعة نبي كتب الصادق النيهوم مليت من الpdf وحجزت من صفحة ليا شهر نستني فيهم💔", "MSA", 0, 0.04],
+[2197, "اول مره اشوف كلاب لولو و جيرمن بتتحط ف ملاهى علشان العيال الثغيره يتصورو معاها و يركبوها .. زمان كان بيبقى حصان #المعموره", "Egyptian", 0, 0.77],
+[93, "امي وخالاتي مجتمعين بقروب يحلون اختبار ولد خالتي الي بالابتدائي 😭😭😭", "Gulf", 0, 0.04],
+[1266, "اذا يصير استعمل سماعات بلوتوث غير عن شركة آبل نعمة عالأقل ال ٣٠٠٠ ريال اللي بدفعهم ادفعهم على شي يسوى", "Gulf", 0, 0.03],
+[1329, "الواحد مطلوب منه ميجيش علي حد علشان ميزعلهوش بس انت تيجي عليا عادي صح", "Egyptian", 0, 0.08],
+[2304, "فاشل في عمله، وفاشل في علاقاته الإنسانية .. ويقدم دورات تدريبية في تطوير الذات والتفكيرالناقد ! #بياعين_الحكي", "Egyptian", 1, 0.87],
+[270, "اتصلت علي شركة تبي موظف تقنية معلومات بعد ما وصلتهم السيرة الذاتية حقتي عرضهم كان راتب ٢٥٠٠ ريال دوام كامل #استخفاف", "MSA", 1, 0.08],
+[1248, "With no offense ... بقول لواحد صاحبي تخيل جاريث بيل مش موجود في #تشكيلة_العالم قاللي ازاي يا عم اكيد في الاحتياطي #hilarious", "Egyptian", 0, 0.55],
+[2425, "خفضت سرعتي الى 50 في شارع 90 بعد أن لمحت كاميرا ساهر. اليوم وصلني على بريدي شيك بقيمة 300 و ملاحظة أنه سيتضاعف ان لم أصرفه #Saudi", "Gulf", 1, 0.06],
+[2889, "وإن سألوني يوماً عن كُل ما هو جميل في حياتي سأكتفي بذكر أمي💙", "MSA", 0, 0.05],
+[2731, "حتى لما تبي تغير جوك ع النت تلقاه معفن", "Gulf", 0, 0.51],
+[685, "السلام عليكم احس اني مواجوني", "MSA", 0, 0.04],
+[2532, "صح هو معملش اى حاجة...هو لو كان عمل اى حاجة فى عشتة مكنتش الناس هتبقى عايزاه يغور :D", "Egyptian", 0, 0.25],
+[2371, "اليوم حلمي غريب شوي حلمت اني بحديقه وتهاوشت مع ناس وفجأه الشلهوب مدري من وين طلع وسرق جوالي", "Gulf", 0, 0.41],
+[1433, "عارف لما تبقي رايحة فرح وكارهة وشك وشكله وحش؟ ااااه", "Egyptian", 0, 0.22],
+[1670, "بخرج من بيتنا ورده مفتحه برجع بطه مكسحه 😂", "MSA", 0, 0.87],
+[729, "ناموسة بعد ما خلصت مص فى دمي لاقيتها دايخة و مش عارفة تطير الواحد نقلها الكسل و التوهان", "MSA", 1, 0.85],
+[1400, "انا حلمت اني اترفدت م الكليه 45 يوم وانا مبنزلش اصلا😂", "Egyptian", 0, 0.24],
+[1617, "إلى كل المجتهدين البتذاكر من أول السنة عشان امتحان سعتيين ، فين كرامتك ؟؟", "MSA", 1, 0.83],
+[18, "الأمير: الوووو مين؟ الكوتش:أنا سامي الجابر الأمير:وش تبي؟ الكوتش: نبي نفوزعلى التعاون. الأمير:طوط..طوط..طوط #التعاون_الهلال #النصر", "Gulf", 1, 0.8],
+[2327, "التويته اللى فاتت بتدل على قد ايه الواحد بقى يفكر زى الموظفين ياللهول القدر", "Egyptian", 1, 0.56],
+[638, "دائمًا أواسي نفسي بـ عادي بس إقناع النفس صعب أحس حتى روحي تزعل مني..كيف عادي؟.", "MSA", 0, 0.11],
+[1007, "أنا قايل ماراح أبيع تمويل خليج إلا لما سعره اييبلي بلاي ستيشن .. إلى الأمام إلى الأمام #KSE", "Gulf", 0, 0.03],
+[1230, "فيلم التعويذه ده ماشى كويس لغاية اخره و هما جايبين الجن و العفاريت انهم لونهم احمر و بسوافر طويله و بقرون !!", "MSA", 1, 0.72],
+[2818, "وناسه يوم يضربك بزر وتستحي تلحقه وفجأه تسمع صوت صفقة رأس بالباب", "Gulf", 0, 0.15],
+[1584, "اخ ياحلم ياحلو لييييت م صحيت منه. ❤️❤️❤️❤️❤️❤️❤️❤️❤️❤️❤️❤️.", "Gulf", 0, 0.05],
+[2035, "لازم تتعلم تستغنى بنفس القوة اللي اتمسكت بيها.", "MSA", 0, 0.05],
+[384, "I.G.C.S.E Rubik| اذا مشيت فى طريق ملئ بالحجارة !! . . . . . . خدلك اتنين „ واحد للريموت والتانى للساعة XD #10", "Egyptian", 1, 0.85],
+[687, "ماهو تغلي يوم شفتك وصديتاخاف عيني تحرجك في نظرها", "MSA", 0, 0.04],
+[741, "#اتفه_حاجه_فحياتك الصراحه أنا اتفه حاجه ده انا السنين كلهااااااا بس صحابي برضه تفاهيين آخر حاجه", "Egyptian", 1, 0.91]];
+const $=i=>document.getElementById(i),el=(t,p)=>Object.assign(document.createElement(t),p);
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let mode='play',st={g:{},cur:0},dia='All',mood='idle',busy=false,tick=0,timer=0;
+try{const s=JSON.parse(localStorage.getItem('ghamza-v1'));if(s&&s.g)st=s}catch(e){}
+if(!(st.cur>=0&&st.cur<D.length))st.cur=0;
+const save=()=>{try{localStorage.setItem('ghamza-v1',JSON.stringify(st))}catch(e){}};
+const pred=d=>d[4]>=.5?1:0,word=v=>v?'Sarcastic':'Not sarcastic';
+
+/* ---------- pixel scene ---------- */
+const PAL={"k":"#14112b","w":"#ffffff","g":"#d6d6e2","d":"#3e4052","o":"#ff5a1f","c":"#c93f2b","y":"#ffb21f","O":"#ff8c26","b":"#3fa0d0","v":"#0c4f7a","s":"#a8d6e0","m":"#962d23","t":"#c48422"},SP={
+idle:'..............................................................kkkkk....................kwwwwgk..................kwooowwok.................kbbbbbbok.................kwwwwwvbk.................kwwwwkwkvk................kyywwkwkvvk..............kyyyywwwkvvk.............kyyyyywwwkkk...............kkkgwwwk.....................kwwwk.kk..................kwwwkkck.................kckkkcck.................kccccckkck................kkcckkwkk....kk..........kwwkkwwwwkk.kkwk.........kwwwwwwwwwwwkdwwkkk.......kwwwwwwwwwwwwwddwwk......kwwwwwwwwwwwwwwwwdgk......kwwwwwwwgwwwwwwwgdgk......kwwwwwwwwdwwwwwwdgk.......kwwwwwwwwgdwwwwdgdk........kgwwwwwwwgddddggk..........kgdwwwwwwwgdggk............kkdggggggdkkk...............kOkkkkkOk.................kyk...kyk................kyk...kOk.................kyk...kyk................kyyk..kyyk................kkkk..kkkk........',
+think:'..............................................................kkkkk....................kwwwwgk...............kkkkwooowwok.............kgyykbbbbbbok............kgsgsykwwwwvbk............kygsstkwwkkwkvk...........kyssstkywwkwkvvk...........kyttkyyywwwkvvk...........ktkkyyyywwwkkk...........ktk.kkkgwwwk.............kwdk....kwwwk.kk.........kwwd.....kwwwkkck.........kwdgk...kckkkcck..........kwgwgkkkccccckkck.........kwwwwggkkcckkwkk....kk.....kwwwgkwwkkwwwwkk.kkwk.....kwwgkwwwwwwwwwwwkdwwkkk....kggkwwwwwwwwwwwwwddwwk.....kkwwwwwwwwwwwwwwwwdgk......kwwwwwwwgwwwwwwwgdgk......kwwwwwwwwdwwwwwwdgk.......kwwwwwwwwgdwwwwdgdk........kgwwwwwwwgddddggk..........kgdwwwwwwwgdggk............kkdggggggdkkk...............kOkkkkkOk.................kyk...kyk................kyk...kOk.................kyk...kyk................kyyk..kyyk................kkkk..kkkk........',
+sar:'..............................................................kkkkk....................kwwwwgk..................kwooowwok.................kbbbbbbok...............kkkkkkkkkkkk..............kkkkkkwkkkvk...............kkkykkkwkvvk..............kyyyyOwwkvvk.............kyyyyOwwwkkk...............kkkkgwwk.....................kwwwk.kk..................kwwwkkck.................kckkkcck................kkccccckkck.............kkgkkcckkwkk....kk.......kwwkwwkkwwwwkk.kkwk......kwwkwwwwwwwwwwwkdwwkkk...kwggkwwwwwwwwwwwwwddwwk...kwwkwwwwwwwwwwwwwwwwdgk...kgwkwwwwwwwgwwwwwwwgdgk....kwkwwwwwwwwdwwwwwwdgk....kwgkwwwwwwwwgdwwwwdgdk.....kkkkgwwwwwwwgddddggk..........kgdwwwwwwwgdggk............kkdggggggdkkk...............kOkkkkkOk.................kyk...kyk................kyk...kOk.................kyk...kyk................kyyk..kyyk................kkkk..kkkk........',
+laugh:'......................................kkk......................kwwwkk.................kkkwoowwgk................kwkkbbowwok.............kkkkkkkkkbook.............kyyyOykwkkkck..............kmyyykkkwkk................kmmmOwwwkvk...............kmmyOwwgkvvk.............kyyyOwwwk.kk..............kkkkgwwk.....................kwwwk.kk..................kwwwkkck.................kckkkcck................kkccccckkck.............kkgkkcckkwkk....kk.......kwwkwwkkwwwwkk.kkwk......kwgkwwwwwwwwwwwkdwwkkk....kwwgkkkwwwwwwwwwwddwwk....kwwwwwwkwwwwwwwwwwwdgk....kwwwgkkwwwgwwwwwwwgdgk....kgwwwwkwwwwdwwwwwwdgk......kggkkgwwwwgdwwwwdgdk.......kkggwwwwwwgddddggk..........kggwwwwwwwgdggk............kkdggggggdkkk...............kOkkkkkOk.................kyk...kyk................kyk...kOk.................kyk...kyk................kyyk..kyyk................kkkk..kkkk........',
+plain:'......................................kkk......................kwwwkk...................kwoowwgk..................kbbbowwok................kwwwwwbook................kyywkwwkck..............kkyOykwkwkk..............kyyyyymwwwkvk..............kmmmmOwwgkvvk..............kkOOwwwk.kk.................kgwwk.....................kwwwk.kk..................kwwwkkck.................kckkkcck.................kccccckkck...............kgkcckkwkk....kk.........kwwwkkwwwwkk.kkwk........kwkwkkkkwwwwwkdwwkkk.....kwgkkwwwwkwwwwwwddwwk.....kwwwwwgkkgwwwwwwwwdgk.....kwwwwwwwkgwwwwwwwgdgk.....kgwwwwgkgwdwwwwwwdgk.......kgggkkgwwgdwwwwdgdk........kkkggwwwwgddddggk..........kggwwwwwwwgdggk............kkdggggggdkkk...............kOkkkkkOk.................kyk...kyk................kyk...kOk.................kyk...kyk................kyyk..kyyk................kkkk..kkkk........',
+oops:'............kkk......................kwwwkk...................kwoowwgk...bb.............kbbbowwok..bb.............kwwwgbook.bsbb...........kwwggggkck.bbsb.........kkyOygkgwkk...bb.........kyyyyygggwkvk..............kcccOOwwwkvvk..............kcccOwwgkkkgk............kyOOOwwwkgggwgk............kkkgwwk.kgwwwk..............kwwwk.kkwwwgk.............kwwwkkckwwwwk............kckkkcckwwwwgk...........kccccckkwwwwwk...........kgkcckkwwwwwwgkk.........kgwwkkwwwwwwwgdwk........kwdwwwwwwwwwwgdgwkkk.....kwdwwwwwwwwwwddgdwwwk.....kwdwwwwwwwwwwgwwwwwgk.....kwdwwwwwwwwwwwwwwwwgk.....kgdwwwwwwwwwwwwwwwgk.......kdgwwwwwwwwwwwwwggk........kdgwwwwwwwwwwwggk..........kggwwwwwwwwgggk............kkggggggggkkk...............kOkkkkkOk.................kyk...kyk................kyk...kOk.................kyk...kyk................kyyk..kyyk................kkkk..kkkk........'};
+const c=$('cv').getContext('2d'),W=150,H=66,SW=26,FLOOR=57;
+const R=(x,y,w,h,f)=>{c.fillStyle=f;c.fillRect(x,y,w,h)};
+/* Wezza: feet stay on the roof, everything above the legs can move by dy */
+function goose(k,x,y,dy=0,shut=0,x0=c){const s=SP[k];
+for(let i=0;i<s.length;i++){const ch=s[i];if(ch==='.')continue;const px=i%SW,py=i/SW|0;x0.fillStyle=PAL[ch];x0.fillRect(x+px,y+py+(py<27?dy:0),1,1)}
+if(shut){x0.fillStyle='#fff';x0.fillRect(x+13,y+7+dy,1,2);x0.fillStyle=PAL.k;x0.fillRect(x+12,y+8+dy,3,1)}}
+const bg=document.createElement('canvas');bg.width=W;bg.height=H;
+{const b=bg.getContext('2d'),r=(x,y,w,h,f)=>{b.fillStyle=f;b.fillRect(x,y,w,h)};
+['#2c86b8','#3f97c4','#5caacb','#86bfcb','#bccfbd','#f2c98d','#f7ad6c'].forEach((f,i)=>{r(0,i*8,W,H,f);if(i)for(let x=i%2;x<W;x+=2)r(x,i*8-1,1,1,f)});
+/* sun behind Wezza */
+r(96,24,24,24,'#ffe39a');r(93,28,30,16,'#ffe39a');r(100,21,16,30,'#ffe39a');
+[[70,6,18],[128,10,17],[4,29,15]].forEach(([x,y,w])=>{r(x,y+2,w,3,'#fff');r(x+3,y,w-8,3,'#fff');r(x,y+4,w,1,'#cfe3ea')});
+const tri=(x,w,f,g)=>{for(let i=0;i<w/2;i++){r(x+i,56-i,w-2*i,1,f);r(x+(w>>1),56-i,(w>>1)-i,1,g)}};
+tri(40,34,'#d98f55','#c47a45');tri(63,24,'#d98f55','#c47a45');
+[[0,17,10],[10,24,9],[19,13,13],[33,19,8],[84,15,10],[123,20,10],[133,27,9],[142,17,8]].forEach(([x,h,w],k)=>{const y=57-h;r(x,y,w,h,'#2f6f96');r(x+w-2,y,2,h,'#265d80');for(let yy=y+2;yy<55;yy+=4)for(let xx=x+2;xx<x+w-3;xx+=3)r(xx,yy,1,2,(xx*3+yy+k)%4?'#1f4f6f':'#ffd873')});
+/* minaret */
+r(28,26,4,31,'#275f82');r(27,34,6,2,'#1c4a68');r(27,27,6,1,'#1c4a68');r(29,21,2,5,'#275f82');r(29,18,1,3,'#1c4a68');
+/* roof: ledge, dish, tank */
+r(0,57,W,9,'#b4553a');r(0,57,W,2,'#d9745a');r(0,56,W,1,'#14112b');for(let y=60;y<66;y+=3)for(let x=(y%2)*4;x<W;x+=9)r(x,y,1,2,'#8e3f2b');r(0,59,W,1,'#8e3f2b');
+r(50,51,1,5,'#14112b');[[44,42,4],[43,43,5],[43,44,6],[43,45,7],[44,46,7],[45,47,7],[46,48,6],[48,49,4]].forEach(([x,y,w])=>{r(x-1,y,w+2,1,'#14112b');r(x,y,w,1,y<45?'#fff':'#d6d6e2')});r(51,41,1,3,'#14112b');r(52,40,2,2,'#ff5a1f');
+r(5,46,13,10,'#14112b');r(6,47,11,8,'#e8edf2');r(14,47,3,8,'#c3ccd6');r(6,50,11,1,'#3fa0d0');r(6,51,11,1,'#ff5a1f');r(9,44,5,2,'#14112b');
+}
+let born=0;
+const draw=()=>{c.drawImage(bg,0,0);
+if(!calm)for(let k=0;k<3;k++){const x=(tick+k*9)%(W+20)-8,y=12+k*3,u=(tick+k)%2;R(x,y+u,1,1,'#14112b');R(x+1,y+1,1,1,'#14112b');R(x+2,y+u,1,1,'#14112b')}
+const a=tick-born,X=95;let k=mood,dy=calm?0:tick%2;
+if(mood==='sar'&&!calm&&a>2&&(a>>2)%2)k='laugh';
+if(mood==='think')dy=0;if(mood==='oops'&&!calm)dy=a<4?0:dy;
+R(X+5,FLOOR,16,1,'#8e3f2b');
+/* a small jump when the answer arrives */
+const up=!calm&&(mood==='sar'||mood==='oops')&&a<2?(a?2:4):0;
+goose(k,X,FLOOR-33-up,dy,mood==='idle'&&tick%9===0);
+if(mood==='think')for(let i=0;i<(calm?3:a%4);i++)R(X-4-i*4,FLOOR-34-i*3,2,2,'#fff');
+if(mood==='sar')[[-6,8],[29,4],[31,17],[-9,20]].forEach(([x,y],i)=>{if(calm||(tick+i)%2){R(X+x,24+y-1,1,3,'#fff');R(X+x-1,24+y,3,1,'#fff')}})};
+{const l=$('logo').getContext('2d');goose('sar',-4,-0,0,0,l)}
+{const l=$('hero').getContext('2d');goose('sar',0,0,0,0,l)}
+if(!calm)setInterval(()=>{if(document.hidden)return;tick++;draw()},380);
+
+/* ---------- game ---------- */
+const vis=()=>D.map((d,i)=>i).filter(i=>dia==='All'||D[i][2]===dia);
+function avatar(n){const a=$('av').getContext('2d'),p=['#c93f2b','#0c4f7a','#8a5a2b','#5a4b9a','#2f8f6b'];a.fillStyle='#fff1cf';a.fillRect(0,0,8,8);a.fillStyle=p[n%5];let h=n*2654435761>>>0;for(let y=1;y<7;y++)for(let x=1;x<4;x++){h=(h*1103515245+12345)>>>0;if(h>>>16&1){a.fillRect(x,y,1,1);a.fillRect(7-x,y,1,1)}}}
+function feed(){const keep=$('feed').scrollTop;
+$('feed').replaceChildren(...vis().map(i=>{const li=el('li'),b=el('button',{type:'button'}),t=el('bdi',{textContent:D[i][1]}),m=el('b'),d=D[i];
+if(i in st.g&&!(busy&&i===st.cur)){const ok=pred(d)===d[3];m.className=ok?'y':'x';m.title=ok?'Wezza was right':'Wezza was wrong'}
+if(i===st.cur)b.setAttribute('aria-current','true');b.append(t,m);b.onclick=()=>open(i);li.append(b);return li}));
+const u=$('feed');u.scrollTop=keep;const q=u.querySelector('[aria-current]');if(q){const y=q.getBoundingClientRect().top-u.getBoundingClientRect().top+u.scrollTop;if(y<u.scrollTop||y>u.scrollTop+u.clientHeight-90)u.scrollTop=y-60}}
+function score(){const k=Object.keys(st.g).map(Number).filter(i=>!(busy&&i===st.cur));
+$('me').textContent=k.filter(i=>st.g[i]===D[i][3]).length;$('bot').textContent=k.filter(i=>pred(D[i])===D[i][3]).length;$('cnt').textContent=k.length}
+function show(){
+const d=D[st.cur],done=st.cur in st.g,p=pred(d),was=mood;
+$('meta').textContent='Test tweet '+d[0]+', '+d[2];$('text').textContent=d[1];avatar(d[0]);
+$('out').hidden=!done||busy;$('bs').hidden=$('bn').hidden=done;$('bs').disabled=$('bn').disabled=busy;$('next').hidden=!done||busy;
+$('ask').hidden=done;
+if(busy){mood='think';$('say').textContent='Hmm, let me read that...'}
+else if(done){const sure=Math.round((p?d[4]:1-d[4])*100),ok=p===d[3],you=st.g[st.cur]===d[3];
+mood=!ok?'oops':p?'sar':'plain';
+$('say').textContent=!ok?'Oops. I said '+word(p).toLowerCase()+'.':p?'Ha! That is sarcasm.':'They mean it. Not sarcastic.';
+$('meter').innerHTML=Array.from({length:20},(_,i)=>'<i class="'+(i<Math.round(sure/5)?'on':'')+'"></i>').join('');$('meter').style.setProperty('--c',p?'#c93f2b':'#0c4f7a');
+$('conf').textContent=word(p)+', '+sure+'% sure';
+$('gt').textContent=word(d[3]);$('gt').style.background=d[3]?'#c93f2b':'#0c4f7a';
+$('verdict').textContent=you&&ok?'You were both right.':you?'You beat Wezza on this one!':ok?'Wezza got this one. You said '+word(st.g[st.cur]).toLowerCase()+'.':'This one fooled you both.';
+$('verdict').style.background=you?'#cfeadb':ok?'#ffe6a8':'#f7cfc6';
+$('next').textContent=Object.keys(st.g).length===D.length?'See the results':'Next tweet'}
+else{mood='idle';$('say').textContent='You go first!'}
+if(mood!==was||done)born=tick;score();feed();draw()}
+function open(i){if(mode==='live')return;clearTimeout(timer);busy=false;st.cur=i;save();show()}
+function guess(v){if(busy||st.cur in st.g)return;st.g[st.cur]=v;busy=true;save();
+/* hold the answer back for a moment; the score waits too */
+const k=st.cur;show();$('ask').hidden=false;$('ask').textContent='You said '+word(v).toLowerCase()+'. Wezza is thinking...';
+timer=setTimeout(()=>{busy=false;$('ask').textContent='Your guess first. Is this tweet sarcastic?';if(st.cur===k)show();$('next').focus({preventScroll:true})},calm?200:1300)}
+function next(){const left=D.map((_,i)=>i).filter(i=>!(i in st.g));
+if(!left.length)return $('res').scrollIntoView({behavior:calm?'auto':'smooth'});
+const same=left.filter(i=>dia==='All'||D[i][2]===dia);if(!same.length){dia='All';filt()}
+const pool=same.length?same:left;open(pool.find(i=>i>st.cur)??pool[0])}
+function filt(){$('filter').replaceChildren(...['All','Egyptian','MSA','Gulf'].map(n=>{const b=el('button',{type:'button',textContent:n});b.setAttribute('aria-pressed',n===dia);b.onclick=()=>{dia=n;filt();const v=vis();if(!v.includes(st.cur))open(v.find(i=>!(i in st.g))??v[0]);else feed()};return b}))}
+$('bs').onclick=()=>guess(1);$('bn').onclick=()=>guess(0);$('next').onclick=next;
+$('reset').onclick=()=>{clearTimeout(timer);busy=false;st={g:{},cur:0};dia='All';save();filt();show()};
+addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||mode==='live')return;const k=e.key.toLowerCase();if(k==='s')guess(1);else if(k==='n')guess(0);else if(k==='arrowright'&&st.cur in st.g&&!busy)next()});
+
+/* ---------- charts ---------- */
+const bars=(id,a)=>$(id).innerHTML=a.map(([n,v,f])=>`<div class="bar px"><span>${n}</span><div style="--w:${v*100/.8}%;--c:${f||'#0c4f7a'}"></div><span>${v.toFixed(3)}</span></div>`).join('');
+bars('c1',[['BiLSTM',.4403],['Logistic Reg.',.5067],['Linear SVM',.5147],['Random Forest',.5581],['Shared task winner',.6225,'#14112b'],['MARBERTv2, phase 1',.6286],['MARBERTv2, phase 2',.6326,'#c93f2b']]);
+bars('c2',[['Egyptian',.756,'#c93f2b'],['MSA',.623],['Gulf',.477],['Levantine',.450]]);
+
+/* ---------- live mode: talks to app/server.py ---------- */
+const EX=['يا سلام على التنظيم! ساعتين واقف في الطابور والشباك قفل','شكراً يا مترو على التأخير، أحلى صباح في حياتي','مبروك النجاح يا صاحبي، تستاهل كل خير','النهاردة الجو جميل وقعدنا على النيل'];
+let live=false;
+function ask(on){['post','act'].forEach(i=>$(i).hidden=on);$('live').hidden=!on;$('filter').hidden=on;$('t1').setAttribute('aria-pressed',!on);$('t2').setAttribute('aria-pressed',on);$('feed').classList.toggle('ex',on)}
+function setMode(m){clearTimeout(timer);busy=false;mode=m;ask(m==='live');
+if(m==='play'){$('side').textContent='Timeline';$('hint').textContent='Green square: Wezza was right. Red: Wezza was wrong.';$('ask').textContent='Your guess first. Is this tweet sarcastic?';return show()}
+$('out').hidden=true;$('side').textContent='Try one of these';$('hint').textContent='We wrote these examples ourselves. They are not from the dataset.';
+$('feed').replaceChildren(...EX.map(t=>{const li=el('li'),b=el('button',{type:'button'});b.append(el('bdi',{textContent:t}));b.onclick=()=>{$('mine').value=t;$('mine').focus()};li.append(b);return li}));
+mood='idle';$('say').textContent=live?'Go on, try to fool me!':'I am resting now.';
+$('mine').disabled=$('send').disabled=!live;
+$('lmsg').textContent=live?'':'Live mode works when the project server is running: uv run python app/server.py';$('lout').hidden=true;draw()}
+$('t1').onclick=()=>setMode('play');$('t2').onclick=()=>setMode('live');
+$('live').onsubmit=async e=>{e.preventDefault();const t=$('mine').value.trim();if(!t){$('lmsg').textContent='Write something first.';return}
+$('send').disabled=true;$('lout').hidden=true;$('lmsg').textContent='';mood='think';born=tick;$('say').textContent='Hmm, let me read that...';draw();
+const t0=Date.now();let r,err='';
+try{const q=await fetch('api/predict',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({tweet:t})});r=await q.json();if(!q.ok)err=r.error||'Something went wrong.'}catch(x){err='Wezza lost the connection. Is the server still running?'}
+await new Promise(k=>setTimeout(k,Math.max(0,900-Date.now()+t0)));$('send').disabled=false;if(mode!=='live')return;born=tick;
+if(err){mood='oops';$('say').textContent='I could not read that.';$('lmsg').textContent=err;return draw()}
+const p=r.prob>=.5?1:0,sure=Math.round((p?r.prob:1-r.prob)*100);mood=p?'sar':'plain';
+$('say').textContent=sure<60?(p?'Sarcastic, I think?':'Serious, I think?'):p?'Ha! You are joking.':'You mean it.';
+$('lmeter').innerHTML=Array.from({length:20},(_,i)=>'<i class="'+(i<Math.round(sure/5)?'on':'')+'"></i>').join('');$('lmeter').style.setProperty('--c',p?'#c93f2b':'#0c4f7a');
+$('lconf').textContent=word(p)+', '+sure+'% sure';$('clean').textContent=r.cleaned;$('lout').hidden=false;draw()};
+fetch('api/health').then(q=>q.ok?q.json():{}).then(j=>{live=j.live===true;if(mode==='live')setMode('live')}).catch(()=>{});
+filt();show();
+}
+</script>
+</body>
+</html>

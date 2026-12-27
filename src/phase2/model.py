@@ -1,17 +1,20 @@
 """Phase 2 - Role 3: MARBERTv2 with different pooling and an optional sentiment task."""
 import torch
 import torch.nn as nn
-from transformers import AutoModel
+from transformers import AutoConfig, AutoModel
 
 
 class MarbertClassifier(nn.Module):
-    def __init__(self, model_name, pooling="cls", dropout=0.1, use_sentiment=False):
+    def __init__(self, model_name, pooling="cls", dropout=0.1, use_sentiment=False, pretrained=True):
         super().__init__()
         self.pooling = pooling
         # dropout beyetghayar gowa MARBERT kaman, mesh fi akher layer bas
-        self.bert = AutoModel.from_pretrained(
-            model_name, hidden_dropout_prob=dropout, attention_probs_dropout_prob=dropout
-        )
+        drop = {"hidden_dropout_prob": dropout, "attention_probs_dropout_prob": dropout}
+        if pretrained:
+            self.bert = AutoModel.from_pretrained(model_name, **drop)
+        else:
+            # lel app: shakl el model bas, l'en el weights el metdarraba hateegy men el file beta3na
+            self.bert = AutoModel.from_config(AutoConfig.from_pretrained(model_name, **drop))
         hidden = self.bert.config.hidden_size
         size = hidden * 4 if pooling == "last4" else hidden
         self.dropout = nn.Dropout(dropout)

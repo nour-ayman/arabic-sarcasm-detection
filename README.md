@@ -182,6 +182,7 @@ arabic-sarcasm-detection/
 ├── results/
 │   ├── *.csv, figures/                 # Phase 1 results
 │   └── phase2/                         # One CSV per part, final results, test predictions, figures
+├── app/                                # "Asdak Eh?" demo: play against the model or test your own tweet
 ├── docs/
 │   └── comparative_study.md            # Literature review
 └── presentation/                       # Phase 1 slides
@@ -211,6 +212,18 @@ pip install transformers accelerate
 
 ---
 
-## 9. Dataset
+## 9. Demo App: Asdak Eh? (قصدك إيه؟)
+
+A pixel-art game where Wezza the goose guesses whether a tweet is sarcastic. Play against the model on 48 real test tweets, or write your own tweet and get a live answer.
+
+```bash
+uv run python app/server.py
+```
+
+Live answers need the trained model file. See [`app/README.md`](app/README.md) for the steps.
+
+---
+
+## 10. Dataset
 
 [ArSarcasm-v2](https://github.com/iabufarha/ArSarcasm-v2): 10,608 train, 1,872 validation and 3,000 official test tweets, labeled for sarcasm, sentiment and dialect. The fixed Phase 2 train split has 10,147 tweets, after removing overlapping, duplicate and conflicting ones. Validation and test are unchanged.
