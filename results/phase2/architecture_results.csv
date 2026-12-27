@@ -1,0 +1,5 @@
+model,features,split,F1_sarc,P_sarc,R_sarc,F1_macro,Acc,best_epoch,seed,text_col
+MARBERTv2,baseline,val,0.6483,0.5846,0.7276,0.7819,0.8638,2,42,clean_v3
+MARBERTv2,mean_pooling,val,0.6343,0.5403,0.7678,0.7689,0.8472,2,42,clean_v3
+MARBERTv2,last4_pooling,val,0.652,0.5866,0.7337,0.7841,0.8649,3,42,clean_v3
+MARBERTv2,sentiment_task,val,0.6613,0.5843,0.7616,0.7886,0.8654,2,42,clean_v3

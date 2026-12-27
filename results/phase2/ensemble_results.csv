@@ -1,0 +1,2 @@
+model,features,split,F1_sarc,P_sarc,R_sarc,F1_macro,Acc
+MARBERTv2,ensemble,val,0.6475,0.5813,0.7307,0.7811,0.8627

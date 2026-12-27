@@ -2,7 +2,9 @@
 
 Detecting sarcasm in Arabic tweets on the **ArSarcasm-v2** benchmark (WANLP 2021).
 
-Phase 1 compared five models. Phase 2 takes the best one, **MARBERTv2**, and improves it part by part: data, loss, architecture and training. Each team member owns one part, and the improvements that hold up are combined into one final model.
+Phase 1 compared five models. Phase 2 takes the best one, **MARBERTv2**, and tries to improve it part by part: data, loss, architecture and training. Each team member owned one part, and the best candidates were combined and rechecked in one final experiment.
+
+**Final result:** test `F1_sarc` **0.6326**, against 0.6286 in Phase 1. For reference, the best submission in the WANLP 2021 shared task on this dataset scored [0.6225](https://aclanthology.org/2021.wanlp-1.36).
 
 > **Branches:** all Phase 2 work lives on `phase-2`. The complete Phase 1 project and its full README are on [`main`](https://github.com/nour-ayman/arabic-sarcasm-detection/tree/main).
 
@@ -57,45 +59,99 @@ These keep everyone's results comparable:
 1. **Same starting point.** Everyone starts from the new baseline: Phase 1 MARBERTv2 retrained on the fixed data.
 2. **Change only your own part**, so we know what caused each gain.
 3. **Validation and test tweets stay the same as in Phase 1.** Overlapping tweets are removed from train only.
-4. **Run each experiment with 3 seeds** (42, 43, 44) and report the mean and standard deviation. Validation has only about 320 sarcastic tweets, so a small gain from one run can be luck.
+4. **Screen first, then confirm.** The cleaning versions and the final candidates use 3 seeds (42, 43, 44). The loss, architecture and training experiments are quick screens with one seed (42). Validation has only about 320 sarcastic tweets, so a small gain from one run can be luck.
 5. **Choose using validation only.** The test set is used once, for the final model.
 6. **Check the combination.** Improvements that work alone may not work together, so we add them one at a time.
 
 ---
 
-## 5. Workflow
+## 5. Results by Part
 
-| Step | Task | Who | Status |
+All scores in this section are on **validation**.
+
+### Cleaning (3 seeds)
+
+| Version | Val F1_sarc | Change |
+|---|---|---|
+| `clean_v1`: Phase 1 cleaning | 0.6399 ± 0.0047 | – |
+| `clean_v2`: keeps `!`, digits, English, `URL` / `USER` | 0.6465 ± 0.0053 | +0.0066 |
+| **`clean_v3`: same, and keeps the original letter forms (أ, ة, ى)** | **0.6522 ± 0.0053** | **+0.0123** |
+
+`clean_v3` beat the Phase 1 cleaning with every seed, so all later experiments use it.
+
+### Loss, architecture and training (screening, seed 42)
+
+Each change is measured against the baseline trained in the same notebook, on the same GPU.
+
+| Part | Experiment | Val F1_sarc | Change |
 |---|---|---|---|
-| 1 | Shared code: `config.py` and `train.py` | Everyone | To do |
-| 2 | Fix the data and publish `processed_v2` | 1 | Done |
-| 3 | Train the new baseline (3 seeds) | Everyone | To do |
-| 4 | Run the experiments for each part | 1, 2, 3 in parallel | To do |
-| 5 | Combine the best parts, then ensemble | Everyone, led by 1 | To do |
-| 6 | Final test run and error analysis | Everyone, led by 1 | To do |
+| Loss (T4 GPU) | Baseline | 0.6393 | – |
+| | Focal + label smoothing | 0.6514 | +0.0121 |
+| | Focal | 0.6512 | +0.0119 |
+| | Label smoothing | 0.6487 | +0.0094 |
+| Architecture (L4 GPU) | Baseline | 0.6483 | – |
+| | **Sentiment as a second task** | **0.6613** | **+0.0130** |
+| | Last-4-layers pooling | 0.6520 | +0.0037 |
+| | Mean pooling | 0.6343 | -0.0140 |
+| Training (L4 GPU) | Baseline | 0.6483 | – |
+| | Learning rate 1e-5 | 0.6447 | -0.0036 |
+| | Learning rate 3e-5 | 0.6435 | -0.0048 |
+| | Dropout 0.2 | 0.6337 | -0.0146 |
+| | Ensemble of the four training runs | 0.6475 | -0.0008 |
+
+- The same baseline with the same seed scored 0.6393 on a T4 and 0.6483 on an L4, so gaps of about 0.01 can come from the hardware alone.
+- Tuning the decision threshold did not help reliably, so we kept 0.5.
+- The Phase 1 training settings were already the best of those we tried.
+
+### Combining the best parts (3 seeds)
+
+| Combination | Val F1_sarc |
+|---|---|
+| **Sentiment task (selected)** | **0.6521 ± 0.0090** |
+| Sentiment task + focal loss | 0.6510 ± 0.0134 |
+| Baseline | 0.6507 ± 0.0022 |
+
+With three seeds the combinations are tied: the one-seed gain from the sentiment task did not hold up. We followed our rule and took the highest validation mean.
 
 ---
 
-## 6. Phase 2 Results
+## 6. Final Test Result
 
-Filled in as experiments finish. Validation scores are mean ± standard deviation over 3 seeds.
+The final model averages three MARBERTv2 models (seeds 42, 43, 44) trained with `clean_v3` and the sentiment task. It was selected on validation only.
 
-| Experiment | Val F1_sarc | Val Macro-F1 | Change vs. baseline |
+| Metric (test) | Phase 1 | Phase 2 | Change |
 |---|---|---|---|
-| New baseline (fixed data) | – | – | – |
-| Best preprocessing | – | – | – |
-| Best loss + threshold | – | – | – |
-| Best architecture | – | – | – |
-| Best training settings | – | – | – |
-| **Final combined model** | – | – | – |
+| **F1_sarc** | 0.6286 | **0.6326** | +0.0040 |
+| Precision | 0.5969 | 0.6104 | +0.0135 |
+| Recall | 0.6638 | 0.6565 | -0.0073 |
+| Macro-F1 | 0.7388 | 0.7435 | +0.0047 |
+| Accuracy | 0.7853 | 0.7913 | +0.0060 |
 
-**Final test result:** pending (Phase 1: `F1_sarc` 0.6286).
+The three models score 0.6331, 0.6024 and 0.6266 on their own, so the gain over Phase 1 is small and within normal variation.
+
+![Confusion matrix of the final model on test](results/phase2/figures/cm_final_test.png)
+
+**Where it does well and where it struggles** (test, dialects with at least 40 tweets):
+
+| Dialect | Tweets | F1_sarc |
+|---|---|---|
+| Egyptian | 306 | 0.756 |
+| MSA | 2,323 | 0.623 |
+| Gulf | 322 | 0.477 |
+| Levantine | 47 | 0.450 |
+
+### Takeaways
+
+1. **Data mattered most.** Better cleaning was the only change that improved validation F1 with every seed.
+2. **MARBERTv2 was already near its limit here.** Changing the loss, pooling and training settings gave no gain we could confirm.
+3. **One seed is not enough.** The sentiment task looked like +0.013 with one seed and about +0.001 with three.
+4. **Next step: more data**, especially Gulf and Levantine tweets, where the model is weakest.
 
 ---
 
 ## 7. Folder Structure
 
-Items marked *(planned)* are added during Phase 2. Numbers in brackets are the owners.
+Numbers in brackets are the owners.
 
 ```text
 arabic-sarcasm-detection/
@@ -106,7 +162,7 @@ arabic-sarcasm-detection/
 ├── src/
 │   ├── preprocessing.py                # Phase 1 cleaning (do not edit)
 │   ├── evaluation.py                   # Shared metrics and plots
-│   └── phase2/                         # (planned)
+│   └── phase2/
 │       ├── config.py                   # Shared settings [all]
 │       ├── train.py                    # Shared training loop [all]
 │       ├── preprocessing_v2.py         # New cleaning [1]
@@ -116,16 +172,16 @@ arabic-sarcasm-detection/
 │       └── ensemble.py                 # Combining models [1]
 ├── notebooks/
 │   ├── 01_eda.ipynb ... 07_final_comparison.ipynb   # Phase 1
-│   └── phase2/                         # (planned)
-│       ├── 00_baseline.ipynb           # [all]
+│   └── phase2/
 │       ├── 01_preprocessing.ipynb      # [1]
+│       ├── 01b_cleaning_comparison.ipynb  # [1]
 │       ├── 02_loss_threshold.ipynb     # [2]
 │       ├── 03_architecture.ipynb       # [3]
 │       ├── 04_training_ensemble.ipynb  # [1]
 │       └── 05_final_model.ipynb        # [all]
 ├── results/
 │   ├── *.csv, figures/                 # Phase 1 results
-│   └── phase2/                         # (planned) One CSV per part, plus figures
+│   └── phase2/                         # One CSV per part, final results, test predictions, figures
 ├── docs/
 │   └── comparative_study.md            # Literature review
 └── presentation/                       # Phase 1 slides
@@ -141,7 +197,7 @@ cd arabic-sarcasm-detection
 uv sync
 ```
 
-MARBERTv2 needs a GPU, so run the training notebooks on Google Colab (T4) and install the extra packages there:
+MARBERTv2 needs a GPU, so run the training notebooks on Google Colab (T4 or L4) and install the extra packages there:
 
 ```bash
 pip install transformers accelerate
